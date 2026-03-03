@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Personalized Learning Platform</title>
+    <meta charset="UTF-8">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select, textarea {
+            width: 90%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 30px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #videoContainer {
+            margin-top: 20px;
+        }
+
+        iframe {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎓 AI Personalized Learning Platform</h1>
+
+<form id="learningForm">
+
+    <input type="text" id="name" placeholder="Student Name" required><br>
+
+    <input type="text" id="grade" placeholder="Grade" required><br>
+
+    <!-- ✅ Subject Dropdown (Important Fix) -->
+    <select id="subject" required>
+        <option value="">Select Subject</option>
+        <option value="python">Python</option>
+        <option value="java">Java</option>
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="javascript">JavaScript</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="react">React</option>
+        <option value="node">Node</option>
+        <option value="sql">SQL</option>
+        <option value="maths">Maths</option>
+        <option value="science">Science</option>
+    </select><br>
+
+    <input type="text" id="goal" placeholder="Learning Goal" required><br>
+
+    <select id="preference" required>
+        <option value="">Select Learning Preference</option>
+        <option value="video">Video</option>
+        <option value="reading">Reading</option>
+    </select><br>
+
+    <select id="level" required>
+        <option value="">Select Level</option>
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+    </select><br>
+
+    <textarea id="feedback" placeholder="Feedback (Optional)"></textarea><br>
+
+    <button type="submit">Get AI Recommendation</button>
+
+</form>
+
+<div id="result"></div>
+<div id="videoContainer"></div>
+
+<script>
+document.getElementById("learningForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const formData = {
+        name: document.getElementById("name").value,
+        grade: document.getElementById("grade").value,
+        subject: document.getElementById("subject").value,
+        goal: document.getElementById("goal").value,
+        preference: document.getElementById("preference").value,
+        level: document.getElementById("level").value,
+        feedback: document.getElementById("feedback").value
+    };
+
+    fetch("http://127.0.0.1:5000/submit", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        // Show Recommendation
+        document.getElementById("result").innerHTML = `
+            <h3>📘 Recommended Course: ${data.course}</h3>
+            <p>⏳ Duration: ${data.duration}</p>
+            <p>⭐ Priority: ${data.priority}</p>
+            <p>📚 Resources: ${data.resources}</p>
+        `;
+
+        // Show Video if exists
+        if (data.video_url) {
+            document.getElementById("videoContainer").innerHTML =
+                `<iframe width="560" height="315"
+                src="${data.video_url}"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>`;
+        } else {
+            document.getElementById("videoContainer").innerHTML = "";
+        }
+
+    })
+    .catch(error => {
+        console.error("Error:", error);
+    });
+
+});
+</script>
+
+</body>
+</html>
